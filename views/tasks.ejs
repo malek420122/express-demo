@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mes Tâches - TP6</title>
+    <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+    <nav>
+        <a href="/">Accueil</a> |
+        <a href="/tasks">Tâches</a> |
+        <a href="/about">À propos</a> |
+        <a href="/contact">Contact</a>
+    </nav>
+
+    <div class="container">
+        <h1>Mes Tâches</h1>
+        
+        <!-- ✅ 4. Nombre total de tâches -->
+        <div class="task-counter">
+            📊 Total : <strong><%= totalTasks %></strong> tâches
+        </div>
+
+        <!-- ✅ 6. Formulaire HTML -->
+        <form id="taskForm" class="task-form">
+            <input type="text" id="taskInput" placeholder="Nouvelle tâche..." required>
+            <button type="submit">➕ Ajouter</button>
+        </form>
+
+        <div id="message" class="message"></div>
+
+        <ul class="task-list">
+            <% tasks.forEach(task => { %>
+            <li class="task-item <%= task.done ? 'done' : '' %>">
+                <span class="task-title"><%= task.title %></span>
+                <span class="task-status">
+                    <% if (task.done) { %>
+                        ✅ Terminée
+                    <% } else { %>
+                        ⏳ En cours
+                    <% } %>
+                </span>
+            </li>
+            <% }) %>
+        </ul>
+
+        <a href="/" class="btn">← Retour à l'accueil</a>
+    </div>
+
+    <!-- ✅ 6. JavaScript pour formulaire dynamique -->
+    <script>
+        document.getElementById('taskForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const taskInput = document.getElementById('taskInput');
+            const title = taskInput.value.trim();
+
+            // ✅ 3. Validation côté client aussi
+            if (!title) {
+                showMessage('Veuillez entrer un titre de tâche', 'error');
+                return;
+            }
+
+            try {
+                const response = await fetch('/api/tasks', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ title: title })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    // Rechargement pour voir la nouvelle tâche
+                    location.reload();
+                } else {
+                    // ✅ 3. Affichage erreur validation
+                    showMessage(data.error, 'error');
+                }
+            } catch (error) {
+                showMessage('Erreur de connexion', 'error');
+            }
+        });
+
+        function showMessage(text, type) {
+            const messageDiv = document.getElementById('message');
+            messageDiv.textContent = text;
+            messageDiv.className = `message ${type}`;
+            setTimeout(() => {
+                messageDiv.textContent = '';
+                messageDiv.className = 'message';
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
